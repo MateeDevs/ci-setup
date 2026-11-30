@@ -33,22 +33,31 @@ def recipe_tag(settings: str, xcode: str, java: str) -> str:
     return f"xcode{xcode}-jdk{java}-{digest.hexdigest()[:12]}"
 
 
-def description(image: str, xcodes: list[str], java: str, disk: str) -> tuple[str, str]:
+def description(image: str, settings: list[tuple[str, str]]) -> tuple[str, str]:
+    table = "\n".join(f"| {name} | {value} |" for name, value in settings)
     return (
-        "macOS Tart runner images for Apple silicon CI",
+        "Versioned macOS CI runner images for Tart on Apple silicon.",
         f"""# Beautifly
 
-macOS Tahoe Tart VM images for Apple silicon CI hosts.
+Beautifly provides macOS Tahoe VM images for GitHub Actions runners on
+Apple silicon. Use Tart to clone an image. Use Tartelet to start the VM
+and register the runner.
+
+## Image configuration
 
 | Tool | Configuration |
 | --- | --- |
-| Default Xcode | {xcodes[0]} |
-| Installed Xcode versions | {" ".join(xcodes)} |
-| Java | {java} |
-| VM disk | {disk} GB |
+{table}
 
-Clone the VM with `tart clone {image} matee-swablu`.
-Use `matee-altaria` if that is the runner name on the CI host.
+## Download an image
+
+Select a versioned tag. Use the runner name for the CI host.
+
+```sh
+tart clone {image} matee-swablu
+```
+
+Use `matee-altaria` on the Altaria host.
 
 [Setup instructions](https://github.com/MateeDevs/ci-setup/tree/master/mac/tart)""",
     )
@@ -101,7 +110,12 @@ def main() -> int:
                 ("Xcode", ", ".join([f"{xcodes[0]} (default)", *xcodes[1:]])),
                 ("Java", java), ("Disk", f"{disk} GB"), ("Local VM", vm),
             ]
-            details = description(image.ref, xcodes, java, disk)
+            details = description(image.ref, [
+                ("Default Xcode", xcodes[0]),
+                ("Installed Xcode versions", ", ".join(xcodes)),
+                ("Java", java),
+                ("VM disk", f"{disk} GB"),
+            ])
 
         def build(_missing):
             run(["./scripts/download-xcode-archives.sh", *xcodes])

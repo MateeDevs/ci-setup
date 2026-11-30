@@ -66,6 +66,8 @@ updated upstream tools when the build configuration and scripts are the same.
 
 ## Set up a CI host
 
+Find the published tags in the [public Beautifly repository](https://hub.docker.com/r/mateedevs/beautifly/tags).
+
 Clone the public image with the runner name for the CI host. Use
 `matee-swablu` or `matee-altaria`.
 
